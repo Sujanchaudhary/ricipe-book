@@ -1,69 +1,167 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Kitchen recipe book</title>
-<meta name="claude:search" content="A searchable kitchen recipe book of 34 Sri Lankan rice, curry, sauce, chutney, sambol, seafood and sweet recipes with exact quantities. Search by dish or ingredient, filter by type, scale the batch size, and tick off ingredients as they are done, with a reset. Turmeric yellow header, white recipe rows that open. Also: recipe cards, prep sheet, spec sheets.">
+<meta name="claude:search" content="A searchable kitchen recipe book of 34 Sri Lankan rice, curry, sauce, chutney, sambol, seafood and sweet recipes with exact quantities. Search by dish or ingredient, filter by type, scale the batch size, tick off ingredients with a progress ring on each recipe card, copy a scaled ingredient list and keep the screen awake while cooking. Turmeric yellow header with an illustrated clay curry pot, white rounded recipe cards that open. Also: recipe cards, prep sheet, spec sheets.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1410);--ink:light-dark(#2a1710,#f7ebdc);--soft:light-dark(#6d5549,#c5ac9a);--line:light-dark(#e6dad0,#443429);--sun:light-dark(#f6b81a,#4a3304);--red:light-dark(#b3201a,#ff8d7d);--warn:light-dark(#fff1c9,#3a2a0c);--field:light-dark(#fff,#1c1410)}
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+:root{color-scheme:light dark;interpolate-size:allow-keywords;--bg:light-dark(#fff,#17100c);--ink:light-dark(#2a1710,#f7ebdc);--soft:light-dark(#6d5549,#c5ac9a);--line:light-dark(#ece2d8,#3a2b21);--card:light-dark(#fff,#211711);--tint:light-dark(#fcf6ee,#2b1e16);--sun:light-dark(#f6b81a,#3f2b05);--red:light-dark(#b3201a,#ff8d7d);--leaf:light-dark(#2f7a2a,#7fcf78);--warn:light-dark(#fff1c9,#3a2a0c);--field:light-dark(#fff,#1c1410);--sh:light-dark(#4a2a1422,#0009)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
-.in{max-width:820px;margin:auto;padding:0 16px}
-button,input,select{font:inherit;color:inherit}
+.in{max-width:860px;margin:auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-header{background:var(--sun);padding:26px 0 14px}
-h1{font-size:clamp(34px,8vw,50px);line-height:1.05;margin:0 0 6px;font-weight:700}
-header p{margin:0}
-#bar{background:var(--sun);position:sticky;top:0;z-index:2;padding:8px 0 12px}
-#q{width:100%;height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--field);padding:0 14px;font-size:18px}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}
-#chips button{flex:none;min-height:44px;border:2px solid var(--ink);background:none;border-radius:22px;padding:0 14px;cursor:pointer;font-weight:500}
-#chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-</style>
-<header><div class="in"><h1>Kitchen recipe book</h1><p>34 recipes from the kitchen sheets. Type a dish or an ingredient, then tap a recipe to open it. Tick each ingredient as you finish it.</p></div></header>
-<div id="bar"><div class="in"><input id="q" type="search" placeholder="Search, e.g. garlic or biryani" aria-label="Search recipes and ingredients" autocomplete="off"><div id="chips" role="group" aria-label="Type of recipe"></div></div></div>
-<style>
-#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0}
-#top button{min-height:44px;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 4px}
-details{border-top:1px solid var(--line)}#list{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+[hidden]{display:none!important}
+
+header{background:var(--sun);padding:26px 0 0;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0 0 16px;max-width:44ch}
+.pot{width:clamp(120px,30vw,250px);height:auto;display:block;margin-bottom:-6px}
+.steam path{animation:rise 3.6s ease-in-out infinite both}
+.steam path:nth-child(2){animation-delay:1.2s}.steam path:nth-child(3){animation-delay:2.4s}
+@keyframes rise{0%{opacity:0;translate:0 10px}35%{opacity:.9}100%{opacity:0;translate:0 -22px}}
+
+#bar{background:var(--sun);position:sticky;top:0;z-index:5;padding:10px 0 12px;transition:box-shadow .2s}
+#bar.stuck{box-shadow:0 6px 18px var(--sh)}
+.qw{position:relative}
+.qw svg{position:absolute;left:16px;top:50%;translate:0 -50%;width:22px;height:22px;pointer-events:none;color:var(--soft)}
+#q{width:100%;height:54px;border:2px solid var(--ink);border-radius:14px;background:var(--field);padding:0 60px 0 48px;font-size:18px}
+#q:focus-visible{outline:none;box-shadow:0 0 0 3px var(--sun),0 0 0 6px var(--red)}
+#q::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;right:5px;top:50%;translate:0 -50%;width:44px;height:44px;border:0;border-radius:10px;background:none;font-size:28px;line-height:1}
+#qx:hover{background:var(--tint)}
+kbd{position:absolute;right:14px;top:50%;translate:0 -50%;font-family:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--soft);pointer-events:none}
+@media (hover:none){kbd{display:none}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
+#chips button{flex:none;min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:22px;padding:0 14px;font-weight:600;display:flex;align-items:center;gap:8px;transition:background .15s,color .15s,scale .15s}
+#chips button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#chips button:active{scale:.96}
+#chips button[aria-pressed=true]{background:var(--ink);color:var(--sun)}
+#chips i{width:11px;height:11px;border-radius:50%;background:var(--cat);box-shadow:0 0 0 1.5px currentColor}
+#chips small{font-size:14px;font-weight:500;opacity:.75}
+
+#top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:18px 0 12px}
+#n{font-weight:600;color:var(--soft)}
+.tb,.acts{display:flex;flex-wrap:wrap;gap:6px}
+.tb button,.acts button,#none button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-weight:500;transition:border-color .15s,background .15s}
+.tb button:hover,.acts button:hover,#none button:hover{border-color:var(--ink)}
+#wake[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+
+#list{display:grid;gap:12px}
+[data-r]{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px var(--sh);transition:box-shadow .25s,border-color .25s}
+[data-r]:hover{border-color:color-mix(in srgb,var(--ink) 28%,var(--line))}
+[data-r][open]{box-shadow:0 12px 32px var(--sh);border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
+[data-r]::details-content{height:0;overflow:clip;transition:height .3s ease,content-visibility .3s allow-discrete}
+[data-r][open]::details-content{height:auto}
+[data-r]>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border-radius:18px}
 summary::-webkit-details-marker{display:none}
-summary b{font-size:20px;font-weight:600;line-height:1.2}
-summary small{font-size:15px;color:var(--soft);grid-column:1}
-summary .hit{color:var(--ink)}
-summary i{grid-column:2;grid-row:1/span 3;width:12px;height:12px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:0 6px}
-details[open] summary i{transform:rotate(225deg)}
-.body{padding:0 0 22px}
-.sc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
-.sc button{min-width:48px;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;background:none;cursor:pointer}
+.ring{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,var(--cat) 0 7px,var(--card) 7.5px 17px,transparent 17.5px),conic-gradient(var(--leaf) calc(var(--p)*1%),var(--line) 0);transition:--p .5s ease;display:grid;place-items:center}
+.ring.full{background:radial-gradient(circle,var(--leaf) 0 17px,transparent 17.5px),conic-gradient(var(--leaf) 100%,var(--line) 0)}
+.ring.full::after{content:"";width:8px;height:15px;margin-top:-4px;border:solid var(--bg);border-width:0 3px 3px 0;rotate:45deg}
+.win .ring{animation:pop .6s}
+@keyframes pop{40%{scale:1.25}}
+.tx{display:grid;gap:2px}
+.tx b{font-size:20px;font-weight:600;line-height:1.2}
+.tx small{font-size:15px;color:var(--soft)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:0 8px;border-radius:10px;background:var(--warn);color:var(--ink);margin-left:4px;white-space:nowrap}
+.tx .pg{color:var(--leaf);font-weight:600}
+.tx .hit{color:var(--ink)}
+summary i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tint);transition:rotate .3s,background .2s}
+summary i::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;rotate:45deg;margin-top:-4px}
+summary:hover i{background:var(--sun)}
+[open]>summary i{rotate:180deg}
+
+.body{padding:2px 16px 20px}
+.ctl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px}
+.sc{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:14px;background:var(--tint);border:1px solid var(--line)}
+.sc span{padding:0 8px 0 10px;color:var(--soft);font-size:15px}
+.sc button{min-width:46px;min-height:44px;border:0;border-radius:11px;background:none;font-weight:600;transition:background .15s}
+.sc button:hover{background:var(--line)}
 .sc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prog{display:grid;gap:6px;margin:0 0 4px}
+.prog span{font-size:15px;color:var(--soft)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--leaf);border-radius:4px;transition:width .4s ease}
 table{width:100%;border-collapse:collapse}
-td,th{padding:8px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;font-weight:400}
+td,th{padding:9px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;font-weight:400}
 td{text-align:end;font-weight:600;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
 th em{font-style:normal;color:var(--soft)}
-.tick tr{cursor:pointer}.tick label{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:30px}
-.tick input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:6px;background:var(--field);display:grid;place-items:center;cursor:pointer}
-.tick input:checked{background:var(--ink)}.tick input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.tick td{vertical-align:middle}.done th span,.done td{text-decoration:line-through;color:var(--soft);font-weight:400}
-.prog{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.prog button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;background:none;cursor:pointer}[hidden]{display:none!important}
-summary .pg{color:var(--ink);font-weight:600}
+.tick th{padding-left:8px}.tick td{padding-right:8px;vertical-align:middle}
+.tick tr{cursor:pointer;transition:background .15s}.tick tr:hover{background:var(--tint)}
+.tick label{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:30px}
+.tick input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:8px;background:var(--field);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.tick input:checked{background:var(--leaf);border-color:var(--leaf);animation:pop .3s}
+.tick input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;rotate:45deg}
 .r th{color:var(--red)}
-h3{font-size:17px;margin:18px 0 2px}
-mark{background:var(--sun);color:inherit;border-radius:3px}
-.sum{display:flex;flex-wrap:wrap;gap:6px 28px;margin:14px 0 0;padding:0}.sum div{margin:0}.sum dt{color:var(--soft);font-size:15px}.sum dd{margin:0;font-size:22px;font-weight:700;line-height:1.2}
-.chk{background:var(--warn);border-radius:8px;padding:10px 14px;margin:14px 0 0}.chk p{margin:4px 0}
-.note{margin:12px 0 0}
-.cost{margin-top:14px}.cost summary{display:list-item;list-style:disclosure-closed inside;padding:10px 0;font-weight:500}.cost[open] summary{list-style-type:disclosure-open}.cost{border:0}
+.done th span,.done td{text-decoration:line-through;color:var(--soft);font-weight:400}
+h3{font-size:17px;margin:22px 0 4px}
+mark{background:var(--sun);color:inherit;border-radius:4px;padding:0 2px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:18px 0 0;padding:0}
+.sum div{background:var(--tint);border-radius:12px;padding:10px 14px}
+.sum dt{color:var(--soft);font-size:14px}
+.sum dd{margin:0;font-size:22px;font-weight:700;line-height:1.2}
+.chk{background:var(--warn);border-radius:12px;padding:12px 16px;margin:18px 0 0}
+.chk strong{display:flex;gap:8px;align-items:center}
+.chk strong::before{content:"!";width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--warn);display:grid;place-items:center;font-size:15px}
+.chk p{margin:6px 0 0}
+.note{margin:14px 0 0;color:var(--soft)}
+ol{list-style:none;counter-reset:s;margin:10px 0 0;padding:0}
+ol li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;margin:0 0 12px}
+ol li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-weight:700}
+.cost{margin-top:16px}
+.cost summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:disclosure-closed inside}
+.cost[open] summary{list-style-type:disclosure-open}
+.tw{overflow-x:auto}
 .cost table{font-size:14px}.cost td{font-weight:400}.cost thead th{color:var(--soft)}.cost thead th+th{text-align:end;padding-left:12px}
-ol{margin:6px 0 0;padding-left:26px}li{margin:0 0 8px;padding-left:4px}
-#none{padding:30px 0}
-footer{background:var(--sun);margin-top:36px;padding:20px 0 34px}footer p{margin:0 0 10px;max-width:66ch}
-</style>
-<main class="in"><div id="top"><span id="n" aria-live="polite"></span><span><button id="rall" hidden>Reset all ticks</button> <button id="all">Open all</button></span></div><div id="list"></div></main>
+#none{padding:40px 16px;text-align:center;border:2px dashed var(--line);border-radius:18px}
+#none p{margin:0 0 14px}#none b{font-size:22px}
+
+#up{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:6;width:52px;height:52px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px var(--sh);display:grid;place-items:center;opacity:0;translate:0 12px;pointer-events:none;visibility:hidden;transition:opacity .2s,translate .2s,visibility .2s}
+#up.show{opacity:1;translate:0;pointer-events:auto;visibility:visible}
+#up svg{width:22px;height:22px}
+
+footer{background:var(--sun);margin-top:56px;padding:30px 0 44px}
+footer .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px}
+footer p{margin:0;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="in hero">
+<div><h1>Kitchen recipe book</h1><p>34 recipes from the kitchen sheets. Type a dish or an ingredient, then tap a recipe to open it. Tick each ingredient as you finish it.</p></div>
+<svg class="pot" viewBox="0 0 260 210" aria-hidden="true">
+<ellipse cx="132" cy="200" rx="118" ry="9" fill="#5a2a0c" opacity=".18"/>
+<g class="steam" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M100 72c-10-12 10-20 0-34"/><path d="M130 66c-10-12 10-22 0-38"/><path d="M160 72c-10-12 10-20 0-34"/></g>
+<path d="M40 104C40 154 80 196 130 196S220 154 220 104Z" fill="#b5532e"/>
+<path d="M150 104H220C220 154 180 196 130 196C168 180 178 140 150 104Z" fill="#8f3c1f"/>
+<path d="M46 132Q130 150 214 132" stroke="#7a301a" stroke-width="4" fill="none"/>
+<path d="M52 146Q130 164 208 146" stroke="#7a301a" stroke-width="2.5" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+<path d="M58 120c4 28 18 48 38 60" stroke="#d9784b" stroke-width="6" fill="none" stroke-linecap="round"/>
+<ellipse cx="130" cy="104" rx="98" ry="22" fill="#9c4325"/>
+<path d="M38 100q22-20 74-23" stroke="#d07448" stroke-width="4" fill="none" stroke-linecap="round"/>
+<ellipse cx="130" cy="102" rx="84" ry="15" fill="#4a1c0c"/>
+<ellipse cx="130" cy="106" rx="76" ry="11" fill="#e07a1f"/>
+<ellipse cx="112" cy="103" rx="22" ry="4" fill="#f3a23a"/>
+<ellipse cx="160" cy="108" rx="9" ry="3.5" fill="#2f6b2a" transform="rotate(-18 160 108)"/>
+<ellipse cx="96" cy="110" rx="8" ry="3" fill="#2f6b2a" transform="rotate(12 96 110)"/>
+<path d="M140 101l12-4" stroke="#b3201a" stroke-width="5" stroke-linecap="round"/>
+<path d="M14 194c22-3 48-14 62-36" stroke="#c81e14" stroke-width="12" stroke-linecap="round" fill="none"/>
+<path d="M22 190c16-3 34-10 44-22" stroke="#ef5a43" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M76 158l7-11" stroke="#3f7d2a" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 204c26 0 50-6 68-21" stroke="#a8170e" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M98 183l10-6" stroke="#3f7d2a" stroke-width="5" stroke-linecap="round"/>
+<path d="M192 206C208 180 226 160 254 146" stroke="#2f6b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g fill="#3f8f3a"><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(202 186) rotate(-110)"/><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(206 182) rotate(-10)"/><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(218 166) rotate(-125)"/><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(222 164) rotate(-20)"/><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(236 154) rotate(-140)"/><path d="M0 0c6-8 20-8 26 0-6 8-20 8-26 0z" transform="translate(240 152) rotate(-35)"/></g>
+</svg>
+</div></header>
+<div id="bar"><div class="in">
+<div class="qw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search, e.g. garlic or biryani" aria-label="Search recipes and ingredients" autocomplete="off"><kbd id="kb">/</kbd><button id="qx" type="button" aria-label="Clear search" hidden>×</button></div>
+<div id="chips" role="group" aria-label="Type of recipe"></div>
+</div></div>
+<main class="in"><div id="top"><span id="n" aria-live="polite"></span><span class="tb"><button id="wake" type="button" aria-pressed="false" hidden>Keep screen on</button><button id="rall" type="button" hidden>Reset all ticks</button><button id="all" type="button">Open all</button></span></div><div id="list"></div></main>
+<button id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <footer><div class="in"><p><strong>Ticks</strong> are saved on this phone or computer only. They stay until you reset them.</p><p><strong>Red ingredients</strong> are the ones printed in red on the sheets. Don't use the red as an allergy list: some allergens are not in red, such as panko (wheat), dashi (usually fish) and the handwritten mustard seeds in ghee bhath.</p><p>Only the 28-cup watalappam has a cooking method on its sheet. The other sheets give ingredients and quantities, so no steps are shown for them.</p></div></footer>
 <script>
 {
@@ -457,10 +555,12 @@ Full fat coconut milk|480|ml
 Salt|pinch|`,o:'No yield or portion size is written. The handwritten 28-cup version on the same sheet has the method.'}
 ];
 const $=x=>document.getElementById(x),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/chill?i(es|e)?|chilly/g,'chilli').replace(/tumeric|tumaric/g,'turmeric').replace(/cardamon/g,'cardamom').replace(/sambal/g,'sambol');
+const N=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ’']/g,'').replace(/chill?i(es|e)?|chilly/g,'chilli').replace(/tumeric|tumaric/g,'turmeric').replace(/cardamon/g,'cardamom').replace(/sambal/g,'sambol');
 const C=['All','Rice','Curries','Sauces','Chutneys and sambols','Seafood','Sweet','Needs checking'];
+const K={Rice:'#efe3c2',Curries:'#d9480f',Sauces:'#c0261c','Chutneys and sambols':'#3f8f3a',Seafood:'#1d7fa3',Sweet:'#9c5a3c','Needs checking':'#f6b81a'};
 D.forEach(r=>{r.i=r.i.split('\n').map(l=>{if(l[0]=='#')return{h:l.slice(1)};const[n,q,u,f,k,p,t]=l.split('|');return{n,q,u,f,k,p,t}});r.t=N(r.n+' '+(r.a||''))});
-let S={q:'',c:'All',x:{},o:[]},T={},U=null;
+const B=Object.fromEntries(D.map(r=>[r.id,r]));
+let S={q:'',c:'All',x:{},o:[]},T={},U=null,W=null,want=false;
 const KEY='recipe-ticks';
 const load=()=>{try{T=JSON.parse(localStorage.getItem(KEY))||{}}catch{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch{}};
@@ -470,8 +570,10 @@ const num=v=>v==.5?'½':v==.25?'¼':String(+v.toFixed(3)).replace(/\B(?=(\d{3})+
 const f=(q,u,x=1)=>{if(q=='?')return'not written';if(isNaN(q))return x==1?q:(x==.5?'½':x)+' × '+(/ /.test(q)?'('+q+')':q);let v=q*x;if(v>=1000&&u=='g')return num(v/1000)+' kg';if(v>=1000&&u=='ml')return num(v/1000)+' litre';if(v>1){if(u=='cup'||u=='stick')u+='s'}return num(v)+' '+u};
 const words=()=>N(S.q).split(/[^a-z0-9.]+/).filter(Boolean);
 const hit=(n,w)=>w.some(k=>N(n).includes(k));
+const inC=(r,c)=>c=='All'||(c=='Needs checking'?!!r.k:r.c==c);
+const match=(r,w)=>w.every(k=>r.t.includes(k)||r.i.some(g=>g.n&&N(g.n).includes(k)));
 const row=(g,x,w,id)=>{if(g.h)return`</table><h3>${E(g.h)}</h3><table class="tick">`;const k=id+'|'+g.n,d=T[k];const j=g.n.search(/, | \(/),a=j<0?g.n:g.n.slice(0,j),b=j<0?'':g.n.slice(j);const m=w.length&&hit(g.n,w);return`<tr class="${g.f?'r':''}${d?' done':''}"><th scope="row"><label><input type="checkbox" data-k="${E(k)}"${d?' checked':''}><span>${m?'<mark>':''}${E(a)}${m?'</mark>':''}<em>${E(b)}</em></span></label></th><td>${E(f(g.q,g.u,x))}</td></tr>`};
-const body=(r,w)=>{const x=S.x[r.id]||1,P=r.p||[];let h=`<div class="sc"><span>Batch</span>${[.5,1,2,3,5].map(b=>`<button data-x="${b}" aria-pressed="${b==x}">${b==.5?'½':b}×</button>`).join('')}</div><div class="prog"><span data-p>${say(r)}</span><button data-reset hidden>Reset ticks</button></div><table class="tick">${r.i.map(g=>row(g,x,w,r.id)).join('')}</table>`.replace('<table class="tick"></table>','');
+const body=(r,w)=>{const x=S.x[r.id]||1,P=r.p||[];let h=`<div class="ctl"><div class="sc" role="group" aria-label="Batch size"><span>Batch</span>${[.5,1,2,3,5].map(b=>`<button type="button" data-x="${b}" aria-pressed="${b==x}">${b==.5?'½':b}×</button>`).join('')}</div><div class="acts"><button type="button" data-copy>Copy list</button><button type="button" data-reset hidden>Reset ticks</button></div></div><div class="prog"><span data-p></span><div class="meter"><b></b></div></div><table class="tick">${r.i.map(g=>row(g,x,w,r.id)).join('')}</table>`.replace('<table class="tick"></table>','');
 let s='';if(r.y)s+=`<div><dt>${E(r.y[2]||'Yield')}</dt><dd>${f(r.y[0],r.y[1],x)}</dd></div>`;
 P.forEach(p=>s+=`<div><dt>${E(p[2]||'One portion')}</dt><dd>${f(p[0],p[1])}</dd></div>`);
 if(!r.nc&&r.y&&P[0]&&r.y[1]==P[0][1])s+=`<div><dt>Full portions per batch</dt><dd>${P.map(p=>Math.floor(r.y[0]*x/p[0]+1e-9)).join(' or ')}</dd></div>`;
@@ -480,26 +582,43 @@ if(r.s)h+=`<h3>To make one portion</h3><table>${r.s.map(a=>`<tr${a[2]?' class="r
 if(r.m)h+=`<h3>Method</h3><ol>${r.m.map(m=>`<li>${E(m)}</li>`).join('')}</ol>`;
 if(r.k)h+=`<div class="chk"><strong>Check with the chef</strong>${r.k.map(k=>`<p>${E(k)}</p>`).join('')}</div>`;
 if(r.o)h+=`<p class="note">${E(r.o)}</p>`;
-const c=r.i.filter(g=>g.k).concat(r.x?r.x.split('\n').map(l=>{const a=l.split('|');return{n:a[0].replace(' (',', ').replace(')',''),k:a[5],p:a[6],t:a[7]}}):[]);if(c.length){const t=c.some(g=>g.t);h+=`<details class="cost"><summary>Cost figures on the sheet</summary><table><thead><tr><th>Item</th><th>Pack size</th><th>Pack price</th>${t?'<th>Cost used</th>':''}</tr></thead>${c.map(g=>`<tr><th scope="row">${E(g.n.split(/, | \(/)[0])}</th><td>${g.k}</td><td>${g.p}</td>${t?`<td>${g.t}</td>`:''}</tr>`).join('')}</table><p class="note">${r.cn||`For the 1× batch. ${t?'The sheet calls these Column1, Column2 and Column3':'These columns have no headings on the sheet'}, so the names here are my reading. No currency is printed.`}</p></details>`}
+const c=r.i.filter(g=>g.k).concat(r.x?r.x.split('\n').map(l=>{const a=l.split('|');return{n:a[0].replace(' (',', ').replace(')',''),k:a[5],p:a[6],t:a[7]}}):[]);if(c.length){const t=c.some(g=>g.t);h+=`<details class="cost"><summary>Cost figures on the sheet</summary><div class="tw"><table><thead><tr><th>Item</th><th>Pack size</th><th>Pack price</th>${t?'<th>Cost used</th>':''}</tr></thead>${c.map(g=>`<tr><th scope="row">${E(g.n.split(/, | \(/)[0])}</th><td>${g.k}</td><td>${g.p}</td>${t?`<td>${g.t}</td>`:''}</tr>`).join('')}</table></div><p class="note">${r.cn||`For the 1× batch. ${t?'The sheet calls these Column1, Column2 and Column3':'These columns have no headings on the sheet'}, so the names here are my reading. No currency is printed.`}</p></details>`}
 return h};
-const draw=()=>{const w=words(),L=D.filter(r=>(S.c=='All'||(S.c=='Needs checking'?r.k:r.c==S.c))&&w.every(k=>r.t.includes(k)||r.i.some(g=>g.n&&N(g.n).includes(k)))).sort((a,b)=>w.length?w.every(k=>b.t.includes(k))-w.every(k=>a.t.includes(k)):0);
-$('chips').innerHTML=C.map(c=>`<button data-c="${c}" aria-pressed="${c==S.c}">${c}</button>`).join('');
+const head=(r,w)=>{const m=w.length?r.i.filter(g=>g.n&&hit(g.n,w)):[];return`<span class="ring" style="--cat:${K[r.c]}"></span><span class="tx"><b>${E(r.n)}</b><small>${r.c}${r.y?' · makes '+f(r.y[0],r.y[1]):''}${r.k?' <span class="tag">Point to check</span>':''}</small><small class="pg" hidden></small>${m.length?`<small class="hit">${m.map(g=>E(g.n.split(/, | \(/)[0])+' <strong>'+E(f(g.q,g.u,S.x[r.id]||1))+'</strong>').join(' · ')}</small>`:''}</span><i></i>`};
+const draw=()=>{const w=words(),L=D.filter(r=>inC(r,S.c)&&match(r,w)).sort((a,b)=>w.length?w.every(k=>b.t.includes(k))-w.every(k=>a.t.includes(k)):0);
+$('chips').innerHTML=C.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c==S.c}">${c=='All'?'':`<i style="--cat:${K[c]}"></i>`}${c} <small>${D.filter(r=>inC(r,c)&&match(r,w)).length}</small></button>`).join('');
 $('n').textContent=L.length+(L.length==1?' recipe':' recipes');
-$('list').innerHTML=L.map(r=>{const m=w.length?r.i.filter(g=>g.n&&hit(g.n,w)):[];return`<details id="${r.id}" data-r ${S.o.includes(r.id)?'open':''}><summary><b>${E(r.n)}</b><small>${r.c}${r.y?', makes '+f(r.y[0],r.y[1]):''}${r.k?', has a point to check':''}</small><small class="pg" hidden></small>${m.length?`<small class="hit">${m.map(g=>E(g.n.split(/, | \(/)[0])+' <strong>'+E(f(g.q,g.u,S.x[r.id]||1))+'</strong>').join(' · ')}</small>`:''}<i></i></summary><div class="body">${body(r,w)}</div></details>`}).join('')||'<p id="none">Nothing matches. Try one word, such as “coconut”, or choose All.</p>';
+$('qx').hidden=!S.q;$('kb').hidden=!!S.q;
+$('list').innerHTML=L.map(r=>`<details id="${r.id}" data-r ${S.o.includes(r.id)?'open':''}><summary>${head(r,w)}</summary><div class="body">${body(r,w)}</div></details>`).join('')||`<div id="none"><p><b>Nothing matches</b></p><p>Try one word, such as “coconut”, or choose All.</p><button type="button" data-clear>Clear search and filter</button></div>`;
 lab();prog()};
-const prog=()=>{document.querySelectorAll('[data-r]').forEach(e=>{const r=D.find(r=>r.id==e.id),c=cnt(r),g=e.querySelector('.pg'),b=e.querySelector('[data-reset]'),u=U&&U.id==r.id&&!c;g.hidden=!c;g.textContent=say(r);e.querySelector('[data-p]').textContent=c?say(r):'Tap an ingredient when it is done';b.hidden=!c&&!u;b.textContent=u?'Undo reset':'Reset ticks'});const n=Object.keys(T).length,u=U&&U.id=='*'&&!n;$('rall').hidden=!n&&!u;$('rall').textContent=u?'Undo reset':'Reset all ticks'};
+const prog=()=>{document.querySelectorAll('[data-r]').forEach(e=>{const r=B[e.id],c=cnt(r),t=tot(r),pc=t?c/t*100:0,g=e.querySelector('.pg'),b=e.querySelector('[data-reset]'),u=U&&U.id==r.id&&!c,ring=e.querySelector('.ring');ring.style.setProperty('--p',pc);ring.classList.toggle('full',t>0&&c==t);e.querySelector('.meter b').style.width=pc+'%';g.hidden=!c;g.textContent=say(r);e.querySelector('[data-p]').textContent=c?say(r):'Tap an ingredient when it is done';b.hidden=!c&&!u;b.textContent=u?'Undo reset':'Reset ticks'});const n=Object.keys(T).length,u=U&&U.id=='*'&&!n;$('rall').hidden=!n&&!u;$('rall').textContent=u?'Undo reset':'Reset all ticks'};
 const sync=()=>{document.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!T[i.dataset.k];i.closest('tr').classList.toggle('done',i.checked)});save();prog()};
 const reset=id=>{const mine=k=>id=='*'||k.startsWith(id+'|');if(Object.keys(T).some(mine)){U={id,t:T};T=Object.fromEntries(Object.entries(T).filter(([k])=>!mine(k)))}else if(U){T={...T,...U.t};U=null}sync()};
 const lab=()=>{const a=[...document.querySelectorAll('[data-r]')];$('all').textContent=a.length&&a.every(d=>d.open)?'Close all':'Open all'};
+const flash=(b,s)=>{b.textContent=s;clearTimeout(b._t);b._t=setTimeout(()=>b.textContent='Copy list',1600)};
 $('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=$('chips').scrollLeft;S.c=b.dataset.c;draw();$('chips').scrollLeft=s}});
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){S.x[b.closest('[data-r]').id]=+b.dataset.x;draw();return}const z=e.target.closest('[data-reset]');if(z){reset(z.closest('[data-r]').id);return}const t=e.target.closest('.tick tr');if(t&&!e.target.closest('label'))t.querySelector('input').click()});
-$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)T[k]=1;else delete T[k];U=null;sync()});
+$('q').addEventListener('keydown',e=>{if(e.key=='Escape'&&S.q){S.q='';e.target.value='';draw()}});
+$('qx').addEventListener('click',()=>{S.q='';$('q').value='';draw();$('q').focus()});
+addEventListener('keydown',e=>{if(e.key=='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();$('q').focus()}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=$('chips').scrollLeft;S.c=b.dataset.c;draw();$('chips').scrollLeft=s;$('chips').querySelector('[aria-pressed=true]').focus()}});
+$('list').addEventListener('click',e=>{
+const b=e.target.closest('[data-x]');if(b){const d=b.closest('[data-r]'),r=B[d.id],w=words();S.x[r.id]=+b.dataset.x;d.querySelector('.body').innerHTML=body(r,w);d.querySelector('summary').innerHTML=head(r,w);prog();d.querySelector(`[data-x="${b.dataset.x}"]`).focus();return}
+const z=e.target.closest('[data-reset]');if(z){reset(z.closest('[data-r]').id);return}
+const cp=e.target.closest('[data-copy]');if(cp){const r=B[cp.closest('[data-r]').id],x=S.x[r.id]||1,t=r.n+(x!=1?` (${x==.5?'½':x}× batch)`:'')+'\n'+r.i.map(g=>g.h?'\n'+g.h:`- ${g.n}: ${f(g.q,g.u,x)}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash(cp,'Copied'),()=>flash(cp,'Couldn’t copy'));return}
+if(e.target.closest('[data-clear]')){S.q='';S.c='All';$('q').value='';draw();return}
+const t=e.target.closest('.tick tr');if(t&&!e.target.closest('label'))t.querySelector('input').click()});
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)T[k]=1;else delete T[k];U=null;sync();const d=e.target.closest('[data-r]'),r=B[d.id];if(e.target.checked&&cnt(r)==tot(r)){d.classList.add('win');setTimeout(()=>d.classList.remove('win'),700)}});
 $('rall').addEventListener('click',()=>reset('*'));
 addEventListener('storage',e=>{if(e.key==KEY){load();draw()}});
 $('list').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('[data-r]')||!d.isConnected)return;S.o=S.o.filter(i=>i!=d.id);if(d.open)S.o.push(d.id);lab()},true);
 $('all').addEventListener('click',()=>{const a=[...document.querySelectorAll('[data-r]')],o=!a.every(d=>d.open);S.o=o?a.map(d=>d.id):[];draw()});
-const start=d=>{if(d&&d.x)S=d;load();$('q').value=S.q;draw()};
+const wk=()=>{$('wake').setAttribute('aria-pressed',!!W);$('wake').textContent=W?'Screen stays on':'Keep screen on'};
+const grab=async()=>{try{W=await navigator.wakeLock.request('screen');W.addEventListener('release',()=>{W=null;wk()})}catch{want=false;$('wake').hidden=true}wk()};
+if('wakeLock' in navigator){$('wake').hidden=false;$('wake').addEventListener('click',()=>{want=!W;if(W){W.release();W=null;wk()}else grab()});document.addEventListener('visibilitychange',()=>{if(want&&!W&&document.visibilityState=='visible')grab()})}
+const onS=()=>{$('bar').classList.toggle('stuck',$('bar').getBoundingClientRect().top<=0&&scrollY>40);$('up').classList.toggle('show',scrollY>700)};
+addEventListener('scroll',onS,{passive:true});
+$('up').addEventListener('click',()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('q').focus({preventScroll:true})});
+const start=d=>{if(d&&d.x)S=d;load();$('q').value=S.q;draw();onS()};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);
 h?.ready?h.ready(start):start(h?.data);
 }
