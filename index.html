@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kitchen recipe book</title>
+<meta name="claude:search" content="A searchable kitchen recipe book of 34 Sri Lankan rice, curry, sauce, chutney, sambol, seafood and sweet recipes with exact quantities. Search by dish or ingredient, filter by type, scale the batch size, and tick off ingredients as they are done, with a reset. Turmeric yellow header, white recipe rows that open. Also: recipe cards, prep sheet, spec sheets.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1410);--ink:light-dark(#2a1710,#f7ebdc);--soft:light-dark(#6d5549,#c5ac9a);--line:light-dark(#e6dad0,#443429);--sun:light-dark(#f6b81a,#4a3304);--red:light-dark(#b3201a,#ff8d7d);--warn:light-dark(#fff1c9,#3a2a0c);--field:light-dark(#fff,#1c1410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:820px;margin:auto;padding:0 16px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sun);padding:26px 0 14px}
+h1{font-size:clamp(34px,8vw,50px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0}
+#bar{background:var(--sun);position:sticky;top:0;z-index:2;padding:8px 0 12px}
+#q{width:100%;height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--field);padding:0 14px;font-size:18px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}
+#chips button{flex:none;min-height:44px;border:2px solid var(--ink);background:none;border-radius:22px;padding:0 14px;cursor:pointer;font-weight:500}
+#chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header><div class="in"><h1>Kitchen recipe book</h1><p>34 recipes from the kitchen sheets. Type a dish or an ingredient, then tap a recipe to open it. Tick each ingredient as you finish it.</p></div></header>
+<div id="bar"><div class="in"><input id="q" type="search" placeholder="Search, e.g. garlic or biryani" aria-label="Search recipes and ingredients" autocomplete="off"><div id="chips" role="group" aria-label="Type of recipe"></div></div></div>
+<style>
+#top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0}
+#top button{min-height:44px;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 4px}
+details{border-top:1px solid var(--line)}#list{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:20px;font-weight:600;line-height:1.2}
+summary small{font-size:15px;color:var(--soft);grid-column:1}
+summary .hit{color:var(--ink)}
+summary i{grid-column:2;grid-row:1/span 3;width:12px;height:12px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:0 6px}
+details[open] summary i{transform:rotate(225deg)}
+.body{padding:0 0 22px}
+.sc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.sc button{min-width:48px;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;background:none;cursor:pointer}
+.sc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;font-weight:400}
+td{text-align:end;font-weight:600;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+th em{font-style:normal;color:var(--soft)}
+.tick tr{cursor:pointer}.tick label{display:flex;gap:12px;align-items:center;cursor:pointer;min-height:30px}
+.tick input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:6px;background:var(--field);display:grid;place-items:center;cursor:pointer}
+.tick input:checked{background:var(--ink)}.tick input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.tick td{vertical-align:middle}.done th span,.done td{text-decoration:line-through;color:var(--soft);font-weight:400}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.prog button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:8px;background:none;cursor:pointer}[hidden]{display:none!important}
+summary .pg{color:var(--ink);font-weight:600}
+.r th{color:var(--red)}
+h3{font-size:17px;margin:18px 0 2px}
+mark{background:var(--sun);color:inherit;border-radius:3px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 28px;margin:14px 0 0;padding:0}.sum div{margin:0}.sum dt{color:var(--soft);font-size:15px}.sum dd{margin:0;font-size:22px;font-weight:700;line-height:1.2}
+.chk{background:var(--warn);border-radius:8px;padding:10px 14px;margin:14px 0 0}.chk p{margin:4px 0}
+.note{margin:12px 0 0}
+.cost{margin-top:14px}.cost summary{display:list-item;list-style:disclosure-closed inside;padding:10px 0;font-weight:500}.cost[open] summary{list-style-type:disclosure-open}.cost{border:0}
+.cost table{font-size:14px}.cost td{font-weight:400}.cost thead th{color:var(--soft)}.cost thead th+th{text-align:end;padding-left:12px}
+ol{margin:6px 0 0;padding-left:26px}li{margin:0 0 8px;padding-left:4px}
+#none{padding:30px 0}
+footer{background:var(--sun);margin-top:36px;padding:20px 0 34px}footer p{margin:0 0 10px;max-width:66ch}
+</style>
+<main class="in"><div id="top"><span id="n" aria-live="polite"></span><span><button id="rall" hidden>Reset all ticks</button> <button id="all">Open all</button></span></div><div id="list"></div></main>
+<footer><div class="in"><p><strong>Ticks</strong> are saved on this phone or computer only. They stay until you reset them.</p><p><strong>Red ingredients</strong> are the ones printed in red on the sheets. Don't use the red as an allergy list: some allergens are not in red, such as panko (wheat), dashi (usually fish) and the handwritten mustard seeds in ghee bhath.</p><p>Only the 28-cup watalappam has a cooking method on its sheet. The other sheets give ingredients and quantities, so no steps are shown for them.</p></div></footer>
+<script>
+{
+// ingredient: name | qty | unit | r = red on sheet
+const D=[
+{id:'biryani-rice',n:'Biryani rice',c:'Rice',i:`Basmati rice|1000|g
+Ghee|150|ml|r
+Cardamom|1|g
+Cinnamon sticks|1|g
+Star anise|1|g
+Bay leaf|1|g
+Cloves|1|g
+Curry leaves|2|g
+Pandan leaves|2|g
+Garlic paste|50|g
+Onion, fried|50|g
+Salt|20|g
+Water|600|ml
+Chicken powder|4|g
+Red colour|3|g
+Yellow colour|3|g
+Keora water|20|ml`,y:[2400,'g'],p:[[180,'g']],k:['Everything on the sheet adds up to about 1.9 kg, but the yield says 2.4 kg. The rice may be soaked first, or the 600 ml water may be short. Steamed rice uses 1.5 kg water for the same rice.']},
+{id:'ghee-bhath',n:'Ghee bhath',a:'ghee rice bath',c:'Rice',i:`Basmati rice, raw|1000|g
+Ghee|150|ml|r
+Cardamom|1|g
+Cinnamon sticks|1|g
+Star anise|1|g
+Bay leaves|1|g
+Cloves|1|g
+Curry leaves|2|g
+Pandan leaves|2|g
+Garlic|50|g
+Onion|50|g
+Turmeric powder|5|g
+Salt|20|g
+Water|600|ml
+Chicken powder|4|g
+Mustard seeds, handwritten addition|5|g
+Cumin seeds, handwritten addition|5|g`,y:[2400,'g'],p:[[120,'g','Portion as carb'],[180,'g','Portion as extra rice']],k:['Everything on the sheet adds up to about 1.9 kg, but the yield says 2.4 kg. The rice may be soaked first, or the 600 ml water may be short.']},
+{id:'steamed-rice',n:'Steamed rice',c:'Rice',i:`Extra long grain basmati|1000|g
+Filtered water|1500|g
+Ghee, melted|30|g|r
+Sea salt, fine|12|g
+Cinnamon stick|1|stick
+Cardamom pods|4|pods
+Bay leaf|2|leaves`,y:[2400,'g'],p:[[120,'g']],k:['Glare covers the top four quantities. They read as 1,000 g, 1,500 g, 30 g and 12 g. The salt (12 g) is the hardest to see.']},
+{id:'garlic-curry-leaf-fried-rice',n:'Garlic & curry leaf fried rice',a:'and',c:'Rice',i:`Steamed basmati, cold|500|g
+Garlic, sliced into chips|40|g
+Garlic, minced|20|g
+Fresh curry leaves|10|g
+A2 ghee or neutral oil|40|ml|r
+Salt, fine sea salt|6|g
+White pepper powder|2|g
+Green chillies, slit|10|g`,y:[580,'g'],p:[[180,'g']]},
+{id:'kiribhath',n:'Kiribhath',a:'milk rice kiribath',c:'Rice',i:`White rice (basmati)|500|g
+Coconut milk|350|g
+Pandan leaves|1|g
+Salt|3|g`,y:[800,'g'],p:[[150,'g']],k:['The rice line is cut off after “COO…”. It is most likely “cooked”, meaning 500 g of cooked rice, not raw. The beetroot kiribath sheet does say cooked.']},
+{id:'negombo-curry',n:'Negombo curry',c:'Curries',i:`Vegetable oil|500|ml
+Fenugreek|20|g
+Cumin seeds|20|g
+Cinnamon stick|20|g
+Onion, sliced|2000|g
+Garlic paste|260|g
+Ginger paste|130|g
+Pandan leaves|20|g
+Curry leaves paste|10|g
+Green chilli paste|260|g
+Turmeric powder|100|g
+Coriander powder|80|g
+Salt|150|g
+Curry powder, roasted|400|g
+Chilli powder, roasted|100|g
+Tomato|1000|g
+Water|6000|ml
+Tamarind paste|80|g
+Chicken powder|300|g
+#Roasted finishing masala (vaasa thool)
+Black pepper, roasted and powdered|10|g
+Cardamom, roasted and powdered|4|g
+Cinnamon stick, roasted and powdered|16|g
+Cumin seed, roasted and powdered|20|g`,y:[5000,'ml'],p:[[150,'ml']],s:[['Sauce','75 g'],['Coconut milk','75 g',1]]},
+{id:'kiri-hodi',n:'Coconut cream kiri hodi',a:'coconut gravy',c:'Curries',i:`Oil|30|g
+Mustard seed|5|g|r
+Cinnamon|5|g
+Fenugreek|5|g
+Onion|1000|g
+Garlic|150|g
+Pandan leaves paste|5|g
+Curry leaves paste|7|g
+Green chilli|5|g
+Pandan leaves|5|g
+Turmeric powder|22|g
+Curry powder, raw|9|g
+Salt|10|g
+Water|1000|ml
+Coconut milk powder (mix 400 g to 1 litre)|300|g
+Lime juice|20|ml`,p:[[200,'ml']],s:[['Sauce kiri hodi','100 g'],['Coconut milk','250 g']],k:['One portion says 200 ml, but 100 g sauce plus 250 g coconut milk makes 350 g.','No yield is written on the sheet. Both coconut milk lines are highlighted in yellow.']},
+{id:'cashew-curry',n:'Cashew curry',a:'cashewnut kaju',c:'Curries',i:`Oil|45|ml
+Fenugreek seeds|1|g
+Onion|75|g
+Cinnamon stick|1|g
+Garlic|25|g
+Curry leaf|1|g
+Turmeric powder|2|g
+Pandan leaf|3|g
+Cashew nut|150|g|r
+Water to cook|200|ml
+Coconut milk powder|200|g|r
+Water for coconut milk|200|ml`,k:['No salt, yield or portion size is written on the sheet.']},
+{id:'kalupol-sauce',n:'Kalupol sauce',a:'kalu pol black coconut',c:'Curries',i:`White raw rice, roasted|100|g
+Fresh grated coconut, roasted|1000|g
+Goraka|2|g
+Fenugreek|2|g
+Mustard seed|2|g|r
+Pandan leaves|10|g
+Curry leaves paste|5|g
+Curry powder, roasted|120|g
+Chilli powder, roasted|100|g
+Oil|100|ml
+Onion, chopped|700|g
+Garlic, minced|100|g
+Green chilli, minced|100|g
+Tomato, minced|400|g
+Salt|10|g
+Coconut milk|3000|ml|r
+#Roasted finishing powder
+Peppercorn|30|g
+Cardamom|4|g
+Cinnamon stick|6|g
+Cumin seed|20|g`,y:[4000,'g'],p:[[150,'g']]},
+{id:'local-sauce',n:'Local sauce (for hot butter calamari)',a:'hbc squid',c:'Sauces',i:`Vegetable oil|60|g
+Garlic, chopped|125|g
+Ginger, chopped|125|g
+Tomato ketchup|1000|g
+Coriander stem, chopped|25|g
+Chicken powder|12|g
+Oyster sauce|62|g|r
+Black pepper, coarse|6|g
+Sugar|12|g
+Salt|12|g
+Sweet chilli sauce|50|g`,y:[1400,'g'],p:[[50,'g']],o:'Ginger (125 g) and sugar (12 g) are highlighted in yellow on the sheet.'},
+{id:'mango-dynamite-sauce',n:'Mango dynamite sauce',a:'mayo mayonaise',c:'Sauces',i:`Kewpie mayonnaise|255|g|r|430|2.39
+Fresh mango purée|250|g||850|2.89
+Sriracha, premium|60|g||500|2.29
+Condensed milk|26|g|r|397|1.99
+Lime juice, fresh|18|g||1000|3.4
+Togarashi (spice)|5|g|r|100|10`,y:[614,'g'],o:'No portion size is written.'},
+{id:'infused-kithul-treacle',n:'Infused kithul treacle',a:'honey',c:'Sauces',i:`Kithul honey|750|ml
+Garlic, chopped|50|g
+Ginger, chopped|50|g
+Green chilli, chopped|50|g`,y:[750,'ml'],p:[[60,'ml']]},
+{id:'date-tamarind-dip',n:'Date & tamarind dip',a:'and sub recipe chutney',c:'Chutneys and sambols',i:`Oil (crossed out)|10|g||1000|1.45
+Red chilli powder|2|g||800|6.99
+Dates, chopped|15|g||1000|4.99
+Tamarind pulp|150|g||500|2.5
+Sugar|100|g||1000|0.79
+Vinegar|6|g|r|1000|2.29
+Water|100|g
+Roasted cumin seed, crushed|3|g||700|7.29`,y:[385,'g'],k:['The 10 g oil has a pen line through it, so it looks removed. Check before adding oil.','The sheet prints no units for these amounts. Grams are assumed.'],o:'“Kathrika Kolambu” is handwritten beside this recipe, with no quantities.'},
+{id:'tamarind-chutney-boiled',n:'Tamarind chutney, version A (boil and paste)',a:'geetas',c:'Chutneys and sambols',i:`#Boil together and blend to a paste
+Dates|150|g
+Water|100|g
+#Then add
+Geeta’s tamarind chutney|1000|g
+Tamarind pulp|100|g`,k:['There are two handwritten versions with different amounts. This one has dates 150 g, water 100 g, pulp 100 g. Ask which one is current.']},
+{id:'tamarind-chutney-b',n:'Tamarind chutney, version B',c:'Chutneys and sambols',i:`#Make into a paste
+Dates|100|g
+Water|150|g
+#Then add
+Tamarind chutney|1000|g
+Tamarind pulp|50|g`,k:['There are two handwritten versions with different amounts. This one has dates 100 g, water 150 g, pulp 50 g. Ask which one is current.','A word after “50 g” is not readable. It may be “fine”.'],o:'Handwritten below the date & tamarind dip, titled “Tamarind”.'},
+{id:'green-mango-coconut-chutney',n:'Green mango & coconut chutney',a:'and',c:'Chutneys and sambols',i:`Green mango|40|g||300|3.37
+Fresh coconut|75|g||1|1.39
+Ginger, chopped|6|g||1000|3.5
+Coriander, fresh|35|g||1000|10
+Cumin seeds|1|g||700|7.29
+Lime juice|10|g||1000|3.4
+Salt|3|g||1000|0.99`,y:[170,'g'],o:'The sheet prints no units for these amounts. Grams are assumed; they add up to exactly 170. No portion size is written.'},
+{id:'pol-sambal',n:'Pol sambal (coconut)',a:'sambol',c:'Chutneys and sambols',i:`Onion|50|g
+Red chilli|25|g
+Green chilli|15|g
+Lime juice|134|ml
+Oil|30|ml
+Chilli powder|?|
+Salt|10|g
+Coconut|400|g
+Pepper|2|g
+Chilli flakes|30|g
+Garlic|5|g`,k:['Chilli powder is listed with no quantity.','Coconut says 400 g, with a second faint figure in brackets that looks like 250 g.','Red chilli says 25 with no unit; grams assumed. Green chilli was corrected by hand to 15 g.'],o:'Handwritten recipe. No yield or portion size is written.'},
+{id:'pineapple-sambol',n:'Pineapple sambol',a:'sambal',c:'Chutneys and sambols',i:`Pineapple, small dice|700|g
+Cucumber, small dice|150|g
+Coriander leaves, chopped|10|g
+Kochchi miris (small hot chilli), chopped|2|g
+Salt|8|g
+Pepper powder|2|g
+Lime juice|5|ml`,y:[800,'g'],p:[[40,'g']]},
+{id:'raita',n:'Raita',a:'yogurt yoghurt',c:'Chutneys and sambols',i:`Onion|200|g
+Tomato|100|g
+Cucumber|500|g
+Green chilli|50|g
+Coriander leaves|30|g
+Lime juice|15|ml
+Salt|10|g
+Curd|1000|ml
+Pepper powder|2|g`,p:[[80,'g']],o:'No yield is written.'},
+{id:'isso-coconut-prawns',n:'Isso coconut prawns',a:'shrimp',c:'Seafood',i:`U10 HOSO prawns (head on, shell on)|4|prawns|r|1000|7.4|0.4933333
+#Coating mixture
+Cornflour|40|g||500|2.49|0.1992
+Egg white|40|g|r|6|2.25|15
+Panko crumbs|30|g||1000|3.38|0.1014
+Grated coconut, dry, medium|30|g||700|4.89|0.2095714
+Dashi powder|2|g||50|5|0.2
+Turmeric powder|1|g|r|1000|3.99|0.00399
+Salt|2|g|r|1000|0.99|0.00198
+Pepper|2|g||400|4.74|0.0237
+#Garnish
+Tamarind & date chutney|40|g||385|0.9808079|0.1019021
+Micro cress|3|g
+Edible flower|1|each`,y:[180,'g','Yield (mixture for 4 prawns)'],k:['The coating ingredients add up to 147 g, but the yield says 180 g.','Costing error on the sheet: egg white is costed at 15 because 40 g was divided by a box of 6 eggs. The final cost of 0.5952354 then counts only the prawns and chutney and leaves out the coating (mixture cost shows 0).'],o:'The sheet prints no units for the coating. Grams are assumed. Printed mixture cost: 15.739841. Printed final cost: 0.5952354.'},
+{id:'pani-pol-stuffing',n:'Pani pol stuffing mix',a:'sweet coconut filling',c:'Sweet',i:`Grated coconut|250|g
+Kithul treacle|150|g
+Cardamom powder|10|g
+Rose water|20|ml`,y:[400,'g'],p:[[60,'g']],k:['The handwritten big batch marked “×5” says coconut 1 kg, treacle 750 g (written over another number), cardamom 50 g, rose water 100. A true ×5 needs 1.25 kg coconut.','A handwritten small batch, “× .25”, is headed 400 g, then lists 187.5, 12.5 g and 25 g. Those are a quarter of the big batch, which goes with 250 g coconut, not 400 g. For 400 g coconut the printed recipe gives treacle 240 g, cardamom 16 g, rose water 32 ml.']},
+{id:'pani-pol-pancake',n:'Pani pol pancake',a:'pancake pani pol crepe',c:'Sweet',i:`Plain flour|300|g|r
+Egg|3|eggs|r
+Fresh milk|425|ml|r
+Turmeric powder|1|g
+Salt|pinch|
+#Handwritten additions
+Pandan essence|1|cup
+Water|250|ml
+Yellow colour|?|`,y:[10,'pancakes','Yield (24 cm pancakes)'],p:[[2,'pancakes']],k:['Pandan essence reads “one cup”. That is a lot of essence, so it may mean a cap (bottle lid). Ask before using.','Yellow colour has no quantity.','A word above the table is hard to read. It may be “Colour”.']},
+{id:'biryani-masala',n:'Biryani masala',a:'briyani paste',c:'Curries',i:`Ghee oil|750|ml|r
+Bay leaves|1|g
+Cumin powder|75|g
+Onion, sliced|5000|g
+Ginger paste|450|g
+Garlic paste|450|g
+Turmeric powder|75|g
+Biryani masala, Shan (60 g packs)|180|g
+Coriander powder|75|g
+Curd, blended|1000|ml|r
+Tomato, chopped|3000|g
+Fresh coriander, chopped|100|g
+Fresh mint leaves, chopped|100|g
+Star anise, raw powder|1|g
+Cinnamon, raw powder|2|g
+Cloves, raw powder|2|g
+Cardamom, raw powder|2|g
+Rose water|50|g
+Saffron|5|g
+#Handwritten additions
+Green chilli|200|g
+Black cardamom|10|g
+Salt|200|g
+Chicken powder|60|g
+Red chilli powder, medium|10|g`,y:[8500,'g'],p:[[100,'g','One portion (biryani paste)']],k:['The first digit of the green chilli amount is written over. It reads as 200 g but could be 100 g.']},
+{id:'chicken-curry',n:'Chicken (handwritten curry)',a:'jaffna',c:'Curries',i:`Chicken|?|
+Black pepper, crushed|2|tbsp
+Jaffna roasted curry powder|3.5|tbsp
+Turmeric|0.5|tsp
+Salt|2|tsp
+Vinegar|2|tbsp
+Black roasted curry powder (written “CP”)|1.5|tbsp
+Roasted rice & coconut powder|1|tbsp
+Coconut oil|2|tbsp
+Cardamom|3 + 3|
+Cloves|2 + 2|
+Mustard|0.5|tsp
+Cumin|0.5|tsp
+Fenugreek|0.5|tsp
+Cinnamon|0.5|stick
+Curry leaf|7 to 8|
+Pandan|3 inch|
+Ginger, chopped|0.5|tbsp
+Garlic|1|tbsp
+Onion|1|medium
+Green chillies|2|whole
+Tomato|1|medium
+Water|1|cup`,k:['The amount of chicken is not written, so ask how much chicken this seasons.','Capital T is read as tablespoon and small t as teaspoon.','“Black roasted CP” is read as curry powder, but CP could also mean chilli powder.','Cardamom looks like 3 + 3 and cloves like 2 + 2, marked “each”. The second cardamom number is smudged. It may mean two additions.','The pandan amount is hard to read. It looks like “3 inch”.'],o:'Handwritten recipe, titled only “Chicken”. No yield or portion size is written.'},
+{id:'sri-lankan-chilli-paste',n:'Sri Lankan chilli paste',a:'sl prawn',c:'Sauces',i:`Vegetable oil|1000|g
+Kunisso baby shrimp, roasted and blended|125|g|r
+Garlic, chopped|75|g
+Onion, chopped|125|g
+Lemongrass (lemon grass)|25|g
+Ginger, chopped|40|g
+Chilli flakes|1000|g
+Sugar|82|g
+Tomato ketchup|312|g
+Salt|12|g
+Chicken powder|15|g
+Star anise|3|g
+Cinnamon sticks|4|g`,k:['The photo ends at cinnamon sticks, with no yield or portion showing. Check that nothing is written below that line.','The shrimp line is cut off after “roast and bl…”. It is read as “blend”.']},
+{id:'chilli-tomato-ketchup',n:'Chilli tomato ketchup',a:'shrimp prawn',c:'Sauces',i:`Sri Lankan chilli paste|125|g
+Tomato ketchup|1000|g`,o:'Handwritten recipe. The Sri Lankan chilli paste contains baby shrimp, so this ketchup does too. No yield or portion size is written.'},
+{id:'black-pepper-sauce',n:'Black pepper sauce, Sri Lankan',c:'Sauces',i:`Oil|60|ml
+Garlic, chopped|40|g
+Onion, chopped|145|g
+Sugar|30|g
+Black pepper|30|g
+Curry powder, roasted|30|g
+Coriander powder, roasted|10|g
+Curry leaves, chopped|1|g
+Pandan leaves|1|g
+Cinnamon stick|1|g
+Cloves|1|g
+Goraka|10|g
+Water|800|ml
+Cornflour|16|g
+Salt|5|g
+Tomato, chopped|30|g`,y:[1200,'g'],p:[[150,'g']]},
+{id:'passion-fruit-sauce',n:'Passion fruit sauce',a:'passionfruit',c:'Sauces',i:`Passion fruit purée|1000|g
+Mango purée|1000|g
+Carrot, boiled|1000|g
+Onion|1000|g
+Garlic|170|g
+Vinegar|250|g
+Sugar|340|g
+Clove powder|17|g
+Nutmeg, grated|8|g
+Salt|24|g
+Chilli|25|g`,k:['The garlic amount is written over. It reads as 170 g but may have been 150 g before.','The sheet says only “chilli”, not which kind.'],o:'Handwritten recipe. No yield or portion size is written.'},
+{id:'coconut-chutney',n:'Coconut chutney',a:'yoghurt',c:'Chutneys and sambols',i:`Fresh grated coconut|200|g
+Roasted gram (dalia)|30|g
+Green chilli, de-seeded|8|g
+Ginger, peeled|5|g
+Greek yogurt, cold|40|g|r
+Ice cold water|100|g
+Sea salt|6|g`,y:[380,'g'],p:[[40,'g']],k:['“× 4” is handwritten twice at the top, beside the coconut and roasted gram lines only. Ask if the whole recipe should be made four times or just those two.']},
+{id:'coconut-chutney-green-mango',n:'Coconut chutney with green mango (handwritten)',c:'Chutneys and sambols',i:`Fresh grated coconut|400|g
+Green chilli|16|g
+Ginger|10|g
+Ice cold water|200|g
+Sea salt|12|g
+Coriander|20|g
+Green mango|100|g
+Lime juice|20|g`,k:['Glare covers parts of the coconut, ginger and salt amounts. They read as 400 g, 10 g and 12 g, which is exactly double the printed coconut chutney.','This version has no roasted gram or yogurt. Ask if they were left out on purpose.'],o:'Handwritten under the printed coconut chutney with no title, so the name here is descriptive. An earlier juice line was crossed out and replaced by lime juice 20 g.'},
+{id:'beetroot-kiribath',n:'Beetroot kiribath',a:'kiribhath milk rice',c:'Rice',i:`Basmati rice, cooked|510|g||10,000|24.99
+Coconut milk|350|g|r|300|3.08
+Beetroot, purée|140|g||300|0.69
+Pandan leaves|1.1|g||1,000|15
+Salt|3|g||1000|0.99`,y:[1005,'g'],o:'The sheet prints no units for the ingredients. Grams are assumed; they add up to 1,004 g. The tuna cutlet uses 35 g per portion.'},
+{id:'tuna-cutlet',n:'Tuna cutlet',a:'fish',c:'Seafood',i:`Potato|2000|g||1000|1.2|2.4
+Tuna fish|2500|g|r|1000|4.99|12.475
+Vegetable oil|180|g||1000|1.45|0.261
+Onion|500|g||1000|1.2|0.6
+Garlic, chopped|300|g||1000|4|1.2
+Green chilli|30|g||1000|4.5|0.135
+Curry leaves|20|g||1000|20|0.4
+Pandan leaves|10|g||1000|15|0.15
+Pepper powder|20|g||400|4.74|0.237
+Turmeric powder|50|g||1000|3.99|0.1995
+Curry powder, raw|20|g||800|7.99|0.19975
+Salt|50|g||1000|0.99|0.0495
+Cinnamon sticks|10|g||200|1.77|0.0885
+Cardamom|10|g||500|23.99|0.4798
+Cloves|10|g||600|9.25|0.1541667
+Lime|50|g||1000|3.4|0.17
+Flour|200|g|r|500|1.79|0.716
+Egg|20|eggs|r|6|2.25|7.5
+Breadcrumb|600|g|r|1000|3.38|2.028`,y:[4953,'g','Bulk weight'],p:[[25,'g','Filling for one cutlet'],[30,'g','One cutlet with crumb'],[4,'cutlets']],nc:1,s:[['Cutlets','4'],['Cucumber pineapple (name cut off)','20 g'],['Fresh herb mix','5 g'],['Edible flower','1'],['Somtam dressing','5 ml',1],['Beetroot kiribath','35 g'],['Mango dynamite sauce','20 g',1]],k:['A line reads “option half egg per…” with “2 each”, then it is cut off. It may mean half an egg inside each cutlet, 2 eggs per portion.','The cucumber pineapple garnish says 20 g, but its cost (0.3738162) is worked out for 25 g.'],o:'The sheet prints no units for most amounts. Grams are assumed. At 25 g filling each, the bulk weight makes about 198 cutlets, or 49 portions of 4. Printed batch cost: 29.443217. Cost of one cutlet: 0.148613. Cost of one portion with garnish: 1.3451725. A last figure, 578.4242, has no label.',
+x:`Cucumber pineapple (garnish)|||||500|7.4763235|0.3738162
+Fresh herb mix (garnish)|||||140|1.42|0.0507143
+Somtam dressing (garnish)|||||410|3.23|0.039441
+Beetroot kiribath (garnish)|||||1005|5.21|0.1814182
+Mango dynamite sauce (garnish)|||||614|3.233653|0.1053307`,cn:'Batch lines are for 1×, garnish lines are for one portion. The sheet heads these columns UOM, Price and Unit Price. No currency is printed.'},
+{id:'watalappam-28-cups',n:'Watalappam, 28 cups (with method)',a:'wattalapam wattalappam pudding dessert jaggery',c:'Sweet',i:`#Watalappam mix
+Kithul jaggery|1800|g
+Sugar, for the mix|150|g
+Eggs, medium|22|eggs
+Coconut milk powder|400|g
+Water, for the coconut milk|500|ml
+Treacle, for the mix|150|g
+Nutmeg|10|g
+Cardamom|8|g
+Cinnamon|5|g
+Salt|5|g
+Vanilla|1|tbsp
+#Caramel for the cups
+Sugar, for the cups|250|g
+Treacle, for the caramel|50|g
+Butter, for the cups|?|`,y:[28,'cups'],m:['Caramelise the sugar for the mix. Add the jaggery (you can add a little water), then the spices, then the treacle.','Take it off the heat and cool for half an hour. Add the coconut milk and keep it aside to cool down.','While the mix cools, break the eggs and beat them by hand. Do not use a whisk. When the jaggery mix is completely cool, add the eggs.','Butter around the cups. Caramelise the sugar for the cups, add the caramel treacle, and pour it equally into the cups.','Once the caramel has set, add the watalappam mix. Strain it (this is starred on the sheet).','Place the cups in a deep tray with water and close with a lid. Cook at 90°C for 45 minutes.'],k:['The “28” cups and the sugar amounts are written over or corrected. They read as 28 cups, 150 g for the mix and 250 g for the cups.','The method does not say when to add the salt and vanilla.','The first digit of the coconut milk powder amount is unclear. It reads as 400 g.'],o:'Handwritten recipe. The circled M beside the 22 eggs is read as medium size.'},
+{id:'watalappam-small',n:'Watalappam, small printed recipe',a:'wattalapam wattalappam pudding dessert',c:'Sweet',i:`Eggs, whole|4|eggs|r
+Egg yolks|2|yolks|r
+Kithul jaggery|226|g
+Hot water|30|ml
+Cardamom pod seeds|6|each
+Nutmeg, grated|0.25|nutmeg
+Full fat coconut milk|480|ml
+Salt|pinch|`,o:'No yield or portion size is written. The handwritten 28-cup version on the same sheet has the method.'}
+];
+const $=x=>document.getElementById(x),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/chill?i(es|e)?|chilly/g,'chilli').replace(/tumeric|tumaric/g,'turmeric').replace(/cardamon/g,'cardamom').replace(/sambal/g,'sambol');
+const C=['All','Rice','Curries','Sauces','Chutneys and sambols','Seafood','Sweet','Needs checking'];
+D.forEach(r=>{r.i=r.i.split('\n').map(l=>{if(l[0]=='#')return{h:l.slice(1)};const[n,q,u,f,k,p,t]=l.split('|');return{n,q,u,f,k,p,t}});r.t=N(r.n+' '+(r.a||''))});
+let S={q:'',c:'All',x:{},o:[]},T={},U=null;
+const KEY='recipe-ticks';
+const load=()=>{try{T=JSON.parse(localStorage.getItem(KEY))||{}}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch{}};
+const tot=r=>r.i.filter(g=>g.n).length,cnt=r=>r.i.filter(g=>g.n&&T[r.id+'|'+g.n]).length;
+const say=r=>{const c=cnt(r),t=tot(r);return c==t?'All '+t+' done':c+' of '+t+' done'};
+const num=v=>v==.5?'½':v==.25?'¼':String(+v.toFixed(3)).replace(/\B(?=(\d{3})+(?!\d)(?<!\.\d*))/g,',');
+const f=(q,u,x=1)=>{if(q=='?')return'not written';if(isNaN(q))return x==1?q:(x==.5?'½':x)+' × '+(/ /.test(q)?'('+q+')':q);let v=q*x;if(v>=1000&&u=='g')return num(v/1000)+' kg';if(v>=1000&&u=='ml')return num(v/1000)+' litre';if(v>1){if(u=='cup'||u=='stick')u+='s'}return num(v)+' '+u};
+const words=()=>N(S.q).split(/[^a-z0-9.]+/).filter(Boolean);
+const hit=(n,w)=>w.some(k=>N(n).includes(k));
+const row=(g,x,w,id)=>{if(g.h)return`</table><h3>${E(g.h)}</h3><table class="tick">`;const k=id+'|'+g.n,d=T[k];const j=g.n.search(/, | \(/),a=j<0?g.n:g.n.slice(0,j),b=j<0?'':g.n.slice(j);const m=w.length&&hit(g.n,w);return`<tr class="${g.f?'r':''}${d?' done':''}"><th scope="row"><label><input type="checkbox" data-k="${E(k)}"${d?' checked':''}><span>${m?'<mark>':''}${E(a)}${m?'</mark>':''}<em>${E(b)}</em></span></label></th><td>${E(f(g.q,g.u,x))}</td></tr>`};
+const body=(r,w)=>{const x=S.x[r.id]||1,P=r.p||[];let h=`<div class="sc"><span>Batch</span>${[.5,1,2,3,5].map(b=>`<button data-x="${b}" aria-pressed="${b==x}">${b==.5?'½':b}×</button>`).join('')}</div><div class="prog"><span data-p>${say(r)}</span><button data-reset hidden>Reset ticks</button></div><table class="tick">${r.i.map(g=>row(g,x,w,r.id)).join('')}</table>`.replace('<table class="tick"></table>','');
+let s='';if(r.y)s+=`<div><dt>${E(r.y[2]||'Yield')}</dt><dd>${f(r.y[0],r.y[1],x)}</dd></div>`;
+P.forEach(p=>s+=`<div><dt>${E(p[2]||'One portion')}</dt><dd>${f(p[0],p[1])}</dd></div>`);
+if(!r.nc&&r.y&&P[0]&&r.y[1]==P[0][1])s+=`<div><dt>Full portions per batch</dt><dd>${P.map(p=>Math.floor(r.y[0]*x/p[0]+1e-9)).join(' or ')}</dd></div>`;
+if(s)h+=`<dl class="sum">${s}</dl>`;
+if(r.s)h+=`<h3>To make one portion</h3><table>${r.s.map(a=>`<tr${a[2]?' class="r"':''}><th scope="row">${a[0]}</th><td>${a[1]}</td></tr>`).join('')}</table>`;
+if(r.m)h+=`<h3>Method</h3><ol>${r.m.map(m=>`<li>${E(m)}</li>`).join('')}</ol>`;
+if(r.k)h+=`<div class="chk"><strong>Check with the chef</strong>${r.k.map(k=>`<p>${E(k)}</p>`).join('')}</div>`;
+if(r.o)h+=`<p class="note">${E(r.o)}</p>`;
+const c=r.i.filter(g=>g.k).concat(r.x?r.x.split('\n').map(l=>{const a=l.split('|');return{n:a[0].replace(' (',', ').replace(')',''),k:a[5],p:a[6],t:a[7]}}):[]);if(c.length){const t=c.some(g=>g.t);h+=`<details class="cost"><summary>Cost figures on the sheet</summary><table><thead><tr><th>Item</th><th>Pack size</th><th>Pack price</th>${t?'<th>Cost used</th>':''}</tr></thead>${c.map(g=>`<tr><th scope="row">${E(g.n.split(/, | \(/)[0])}</th><td>${g.k}</td><td>${g.p}</td>${t?`<td>${g.t}</td>`:''}</tr>`).join('')}</table><p class="note">${r.cn||`For the 1× batch. ${t?'The sheet calls these Column1, Column2 and Column3':'These columns have no headings on the sheet'}, so the names here are my reading. No currency is printed.`}</p></details>`}
+return h};
+const draw=()=>{const w=words(),L=D.filter(r=>(S.c=='All'||(S.c=='Needs checking'?r.k:r.c==S.c))&&w.every(k=>r.t.includes(k)||r.i.some(g=>g.n&&N(g.n).includes(k)))).sort((a,b)=>w.length?w.every(k=>b.t.includes(k))-w.every(k=>a.t.includes(k)):0);
+$('chips').innerHTML=C.map(c=>`<button data-c="${c}" aria-pressed="${c==S.c}">${c}</button>`).join('');
+$('n').textContent=L.length+(L.length==1?' recipe':' recipes');
+$('list').innerHTML=L.map(r=>{const m=w.length?r.i.filter(g=>g.n&&hit(g.n,w)):[];return`<details id="${r.id}" data-r ${S.o.includes(r.id)?'open':''}><summary><b>${E(r.n)}</b><small>${r.c}${r.y?', makes '+f(r.y[0],r.y[1]):''}${r.k?', has a point to check':''}</small><small class="pg" hidden></small>${m.length?`<small class="hit">${m.map(g=>E(g.n.split(/, | \(/)[0])+' <strong>'+E(f(g.q,g.u,S.x[r.id]||1))+'</strong>').join(' · ')}</small>`:''}<i></i></summary><div class="body">${body(r,w)}</div></details>`}).join('')||'<p id="none">Nothing matches. Try one word, such as “coconut”, or choose All.</p>';
+lab();prog()};
+const prog=()=>{document.querySelectorAll('[data-r]').forEach(e=>{const r=D.find(r=>r.id==e.id),c=cnt(r),g=e.querySelector('.pg'),b=e.querySelector('[data-reset]'),u=U&&U.id==r.id&&!c;g.hidden=!c;g.textContent=say(r);e.querySelector('[data-p]').textContent=c?say(r):'Tap an ingredient when it is done';b.hidden=!c&&!u;b.textContent=u?'Undo reset':'Reset ticks'});const n=Object.keys(T).length,u=U&&U.id=='*'&&!n;$('rall').hidden=!n&&!u;$('rall').textContent=u?'Undo reset':'Reset all ticks'};
+const sync=()=>{document.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!T[i.dataset.k];i.closest('tr').classList.toggle('done',i.checked)});save();prog()};
+const reset=id=>{const mine=k=>id=='*'||k.startsWith(id+'|');if(Object.keys(T).some(mine)){U={id,t:T};T=Object.fromEntries(Object.entries(T).filter(([k])=>!mine(k)))}else if(U){T={...T,...U.t};U=null}sync()};
+const lab=()=>{const a=[...document.querySelectorAll('[data-r]')];$('all').textContent=a.length&&a.every(d=>d.open)?'Close all':'Open all'};
+$('q').addEventListener('input',e=>{S.q=e.target.value;draw()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const s=$('chips').scrollLeft;S.c=b.dataset.c;draw();$('chips').scrollLeft=s}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){S.x[b.closest('[data-r]').id]=+b.dataset.x;draw();return}const z=e.target.closest('[data-reset]');if(z){reset(z.closest('[data-r]').id);return}const t=e.target.closest('.tick tr');if(t&&!e.target.closest('label'))t.querySelector('input').click()});
+$('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)T[k]=1;else delete T[k];U=null;sync()});
+$('rall').addEventListener('click',()=>reset('*'));
+addEventListener('storage',e=>{if(e.key==KEY){load();draw()}});
+$('list').addEventListener('toggle',e=>{const d=e.target;if(!d.matches('[data-r]')||!d.isConnected)return;S.o=S.o.filter(i=>i!=d.id);if(d.open)S.o.push(d.id);lab()},true);
+$('all').addEventListener('click',()=>{const a=[...document.querySelectorAll('[data-r]')],o=!a.every(d=>d.open);S.o=o?a.map(d=>d.id):[];draw()});
+const start=d=>{if(d&&d.x)S=d;load();$('q').value=S.q;draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
